@@ -1,0 +1,10 @@
+dist
+pnpm-lock.yaml
+README.md
+README-template.md
+AGENTS.md
+CLAUDE.md
+style-guide.md
+data.json
+design
+images
