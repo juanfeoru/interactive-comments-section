@@ -4,11 +4,30 @@ import { CommentForm } from './components/CommentForm';
 import { ReplyThread } from './components/ReplyThread';
 import { currentUser, initialComments } from './data/initialData';
 import { formatRelativeTime } from './utils/formatRelativeTime';
+import type { Comment } from './types/comment';
 
 function App() {
   const [newComment, setNewComment] = useState('');
+  const [comments, setComments] = useState(initialComments);
 
-  const sortedComments = initialComments.toSorted((a, b) => b.score - a.score);
+  function handleAddComment() {
+    if (!newComment.trim()) return;
+
+    const createdComment: Comment = {
+      id: crypto.randomUUID(),
+      content: newComment.trim(),
+      createdAt: Date.now(),
+      score: 0,
+      user: currentUser,
+      replies: [],
+    };
+
+    setComments((prevComments) => [createdComment, ...prevComments]);
+
+    setNewComment('');
+  }
+
+  const sortedComments = comments.toSorted((a, b) => b.score - a.score);
 
   return (
     <main className="min-h-screen px-4 py-4 md:py-16">
@@ -55,8 +74,9 @@ function App() {
           variant="create"
           value={newComment}
           onChange={setNewComment}
-          onSubmit={() => {}}
+          onSubmit={handleAddComment}
           avatarSrc={currentUser.avatar}
+          isSubmitDisabled={!newComment.trim()}
         />
       </div>
     </main>
