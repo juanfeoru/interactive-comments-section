@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useState } from 'react';
 import { CommentCard } from './components/CommentCard';
 import { CommentForm } from './components/CommentForm';
+import { DeleteModal } from './components/DeleteModal';
 import { ReplyThread } from './components/ReplyThread';
 import { currentUser } from './data/initialData';
-import { formatRelativeTime } from './utils/formatRelativeTime';
 import type { Comment, Reply } from './types/comment';
-import { DeleteModal } from './components/DeleteModal';
 import { loadComments, saveComments } from './utils/commentStorage';
+import { formatRelativeTime } from './utils/formatRelativeTime';
 
 interface ReplyTarget {
   commentId: string;
