@@ -9,7 +9,7 @@ export interface VoteControlProps {
 }
 
 const voteButtonClasses =
-  'flex size-6 cursor-pointer items-center justify-center rounded text-purple-200 transition-colors hover:text-purple-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600';
+  "relative flex size-6 cursor-pointer items-center justify-center rounded text-purple-400 transition-colors after:absolute after:-inset-2 after:content-[''] hover:text-purple-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600";
 
 export function VoteControl({
   score,
@@ -27,7 +27,12 @@ export function VoteControl({
       >
         <PlusIcon />
       </button>
-      <span className="min-w-6 text-center text-base leading-6 font-medium text-purple-600">
+      <span
+        aria-live="polite"
+        aria-atomic="true"
+        className="min-w-6 text-center text-base leading-6 font-medium text-purple-600"
+      >
+        <span className="sr-only">Score: </span>
         {score}
       </span>
       <button

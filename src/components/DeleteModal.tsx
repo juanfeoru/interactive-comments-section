@@ -12,7 +12,7 @@ const cancelButtonClasses =
   'flex-1 cursor-pointer rounded-lg bg-grey-500 px-2 py-3 text-base font-medium whitespace-nowrap text-white uppercase transition-colors hover:bg-grey-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 md:px-4';
 
 const confirmButtonClasses =
-  'flex-1 cursor-pointer rounded-lg bg-pink-400 px-2 py-3 text-base font-medium whitespace-nowrap text-white uppercase transition-colors hover:bg-pink-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 md:px-4';
+  'flex-1 cursor-pointer rounded-lg bg-pink-400 px-2 py-3 text-base font-medium whitespace-nowrap text-white uppercase transition-colors hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 md:px-4';
 
 export function DeleteModal({
   isOpen,

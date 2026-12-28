@@ -88,7 +88,7 @@ export function CommentCard({
               <button
                 type="button"
                 onClick={onDelete}
-                className={`${actionButtonClasses} text-pink-400 hover:text-pink-200`}
+                className={`${actionButtonClasses} text-pink-400 hover:text-pink-700`}
               >
                 <DeleteIcon />
                 Delete
@@ -96,7 +96,7 @@ export function CommentCard({
               <button
                 type="button"
                 onClick={onEdit}
-                className={`${actionButtonClasses} text-purple-600 hover:text-purple-200`}
+                className={`${actionButtonClasses} text-purple-600 hover:text-purple-800`}
               >
                 <EditIcon />
                 Edit
@@ -106,7 +106,7 @@ export function CommentCard({
             <button
               type="button"
               onClick={onReply}
-              className={`${actionButtonClasses} text-purple-600 hover:text-purple-200`}
+              className={`${actionButtonClasses} text-purple-600 hover:text-purple-800`}
             >
               <ReplyIcon />
               Reply

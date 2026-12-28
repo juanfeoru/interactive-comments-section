@@ -201,6 +201,7 @@ function App() {
 
   return (
     <main className="min-h-screen px-4 py-4 md:py-16">
+      <h1 className="sr-only">Interactive comments section</h1>
       <div className="mx-auto w-full max-w-182.5 space-y-4 md:space-y-5">
         {sortedComments.map((comment) => {
           const sortedReplies = comment.replies.toSorted(
@@ -236,6 +237,7 @@ function App() {
                       onChange={setEditDraft}
                       onSubmit={handleSaveEdit}
                       isSubmitDisabled={!editDraft.trim()}
+                      autoFocus
                     />
                   ) : undefined
                 }
@@ -252,12 +254,13 @@ function App() {
                       onSubmit={handleAddReply}
                       avatarSrc={currentUser.avatar}
                       isSubmitDisabled={!replyDraft.trim()}
+                      autoFocus
                     />
                   </div>
                 )}
 
               {sortedReplies.length > 0 && (
-                <ReplyThread>
+                <ReplyThread username={comment.user.username}>
                   {sortedReplies.map((reply) => (
                     <Fragment key={reply.id}>
                       <CommentCard
@@ -296,6 +299,7 @@ function App() {
                               onChange={setEditDraft}
                               onSubmit={handleSaveEdit}
                               isSubmitDisabled={!editDraft.trim()}
+                              autoFocus
                             />
                           ) : undefined
                         }
@@ -316,6 +320,7 @@ function App() {
                             onSubmit={handleAddReply}
                             avatarSrc={currentUser.avatar}
                             isSubmitDisabled={!replyDraft.trim()}
+                            autoFocus
                           />
                         )}
                     </Fragment>

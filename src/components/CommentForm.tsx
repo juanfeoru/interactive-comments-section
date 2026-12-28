@@ -39,10 +39,10 @@ const variantDefaults: Record<
 };
 
 const textareaClasses =
-  'min-h-24 w-full resize-none rounded-lg border border-grey-100 bg-white px-4 py-3 text-base leading-6 text-grey-800 placeholder:text-grey-500 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 focus:outline-none';
+  'min-h-24 w-full resize-none rounded-lg border border-grey-400 bg-white px-4 py-3 text-base leading-6 text-grey-800 placeholder:text-grey-500 focus:border-purple-600 focus:ring-2 focus:ring-purple-400 focus:outline-none';
 
 const submitButtonClasses =
-  'inline-flex cursor-pointer items-center justify-center rounded-lg bg-purple-600 px-6 py-3 text-base font-medium text-white uppercase transition-colors hover:bg-purple-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 disabled:pointer-events-none disabled:opacity-40';
+  'inline-flex cursor-pointer items-center justify-center rounded-lg bg-purple-600 px-6 py-3 text-base font-medium text-white uppercase transition-colors hover:bg-purple-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 disabled:pointer-events-none disabled:opacity-40';
 
 export function CommentForm({
   variant = 'create',
