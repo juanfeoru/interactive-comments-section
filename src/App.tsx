@@ -12,11 +12,18 @@ interface ReplyTarget {
   username: string;
 }
 
+interface EditTarget {
+  commentId: string;
+  replyId?: string;
+}
+
 function App() {
   const [newComment, setNewComment] = useState('');
   const [comments, setComments] = useState(initialComments);
   const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
   const [replyDraft, setReplyDraft] = useState('');
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const [editDraft, setEditDraft] = useState('');
 
   function handleAddComment() {
     if (!newComment.trim()) return;
@@ -65,6 +72,42 @@ function App() {
         : target,
     );
     setReplyDraft('');
+  }
+
+  function handleSaveEdit() {
+    if (!editTarget || !editDraft.trim()) return;
+
+    const content = editDraft.trim();
+
+    if (editTarget.replyId === undefined) {
+      updateComment(editTarget.commentId, (comment) => ({
+        ...comment,
+        content,
+      }));
+    } else {
+      updateReply(editTarget.commentId, editTarget.replyId, (reply) => ({
+        ...reply,
+        content,
+      }));
+    }
+
+    setEditTarget(null);
+    setEditDraft('');
+  }
+
+  function handleEditClick(target: EditTarget, content: string) {
+    const isSame =
+      editTarget?.commentId === target.commentId &&
+      editTarget?.replyId === target.replyId;
+
+    if (isSame) {
+      setEditTarget(null);
+      setEditDraft('');
+      return;
+    }
+
+    setEditTarget(target);
+    setEditDraft(content);
   }
 
   function updateComment(
@@ -146,6 +189,21 @@ function App() {
                     username: comment.user.username,
                   })
                 }
+                onEdit={() =>
+                  handleEditClick({ commentId: comment.id }, comment.content)
+                }
+                editForm={
+                  editTarget?.commentId === comment.id &&
+                  editTarget.replyId === undefined ? (
+                    <CommentForm
+                      variant="edit"
+                      value={editDraft}
+                      onChange={setEditDraft}
+                      onSubmit={handleSaveEdit}
+                      isSubmitDisabled={!editDraft.trim()}
+                    />
+                  ) : undefined
+                }
               />
 
               {replyTarget?.commentId === comment.id &&
@@ -180,11 +238,23 @@ function App() {
                         onDownvote={() =>
                           handleDownvoteReply(comment.id, reply.id)
                         }
-                        onReply={() =>
-                          handleReplyClick({
-                            commentId: comment.id,
-                            username: reply.user.username,
-                          })
+                        onEdit={() =>
+                          handleEditClick(
+                            { commentId: comment.id, replyId: reply.id },
+                            reply.content,
+                          )
+                        }
+                        editForm={
+                          editTarget?.commentId === comment.id &&
+                          editTarget.replyId === reply.id ? (
+                            <CommentForm
+                              variant="edit"
+                              value={editDraft}
+                              onChange={setEditDraft}
+                              onSubmit={handleSaveEdit}
+                              isSubmitDisabled={!editDraft.trim()}
+                            />
+                          ) : undefined
                         }
                       />
 

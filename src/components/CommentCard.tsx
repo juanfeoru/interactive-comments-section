@@ -59,7 +59,7 @@ export function CommentCard({
 
       <div className="col-span-2 col-start-1 row-start-2 min-w-0 md:col-span-2 md:col-start-2">
         {editForm ?? (
-          <p className="text-base leading-6 break-words whitespace-pre-line">
+          <p className="text-base leading-6 wrap-break-word whitespace-pre-line">
             {replyingTo && (
               <span className="font-medium text-purple-600">
                 @{replyingTo}{' '}
