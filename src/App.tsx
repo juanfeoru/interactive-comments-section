@@ -1,11 +1,12 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { CommentCard } from './components/CommentCard';
 import { CommentForm } from './components/CommentForm';
 import { ReplyThread } from './components/ReplyThread';
-import { currentUser, initialComments } from './data/initialData';
+import { currentUser } from './data/initialData';
 import { formatRelativeTime } from './utils/formatRelativeTime';
 import type { Comment, Reply } from './types/comment';
 import { DeleteModal } from './components/DeleteModal';
+import { loadComments, saveComments } from './utils/commentStorage';
 
 interface ReplyTarget {
   commentId: string;
@@ -25,7 +26,7 @@ interface DeleteTarget {
 
 function App() {
   const [newComment, setNewComment] = useState('');
-  const [comments, setComments] = useState(initialComments);
+  const [comments, setComments] = useState<Comment[]>(() => loadComments());
   const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
   const [replyDraft, setReplyDraft] = useState('');
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
@@ -191,6 +192,10 @@ function App() {
       score: reply.score - 1,
     }));
   }
+
+  useEffect(() => {
+    saveComments(comments);
+  }, [comments]);
 
   const sortedComments = comments.toSorted((a, b) => b.score - a.score);
 
