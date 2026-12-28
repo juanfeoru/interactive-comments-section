@@ -59,7 +59,7 @@ export function DeleteModal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[400px] rounded-lg bg-white p-0 text-grey-800 backdrop:bg-grey-800/60"
+      className="m-auto w-[calc(100%-2rem)] max-w-100 rounded-lg bg-white p-0 text-grey-800 backdrop:bg-grey-800/60"
     >
       <div className="p-6 md:p-8">
         <h2 id={titleId} className="text-2xl font-bold text-grey-800">

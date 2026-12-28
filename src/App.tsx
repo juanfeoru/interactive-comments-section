@@ -5,6 +5,7 @@ import { ReplyThread } from './components/ReplyThread';
 import { currentUser, initialComments } from './data/initialData';
 import { formatRelativeTime } from './utils/formatRelativeTime';
 import type { Comment, Reply } from './types/comment';
+import { DeleteModal } from './components/DeleteModal';
 
 interface ReplyTarget {
   commentId: string;
@@ -17,6 +18,11 @@ interface EditTarget {
   replyId?: string;
 }
 
+interface DeleteTarget {
+  commentId: string;
+  replyId?: string;
+}
+
 function App() {
   const [newComment, setNewComment] = useState('');
   const [comments, setComments] = useState(initialComments);
@@ -24,6 +30,7 @@ function App() {
   const [replyDraft, setReplyDraft] = useState('');
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [editDraft, setEditDraft] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
   function handleAddComment() {
     if (!newComment.trim()) return;
@@ -108,6 +115,29 @@ function App() {
 
     setEditTarget(target);
     setEditDraft(content);
+  }
+
+  function handleDeleteConfirm() {
+    if (deleteTarget === null) return;
+
+    if (deleteTarget.replyId === undefined) {
+      setComments((prevComments) =>
+        prevComments.filter((comment) => comment.id !== deleteTarget.commentId),
+      );
+    } else {
+      updateComment(deleteTarget.commentId, (comment) => ({
+        ...comment,
+        replies: comment.replies.filter(
+          (reply) => reply.id !== deleteTarget.replyId,
+        ),
+      }));
+    }
+
+    setDeleteTarget(null);
+    setReplyTarget(null);
+    setEditTarget(null);
+    setReplyDraft('');
+    setEditDraft('');
   }
 
   function updateComment(
@@ -204,6 +234,7 @@ function App() {
                     />
                   ) : undefined
                 }
+                onDelete={() => setDeleteTarget({ commentId: comment.id })}
               />
 
               {replyTarget?.commentId === comment.id &&
@@ -256,6 +287,12 @@ function App() {
                             />
                           ) : undefined
                         }
+                        onDelete={() =>
+                          setDeleteTarget({
+                            commentId: comment.id,
+                            replyId: reply.id,
+                          })
+                        }
                       />
 
                       {replyTarget?.commentId === comment.id &&
@@ -284,6 +321,12 @@ function App() {
           onSubmit={handleAddComment}
           avatarSrc={currentUser.avatar}
           isSubmitDisabled={!newComment.trim()}
+        />
+
+        <DeleteModal
+          isOpen={deleteTarget !== null}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={handleDeleteConfirm}
         />
       </div>
     </main>
