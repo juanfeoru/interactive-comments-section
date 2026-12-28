@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { CommentCard } from './components/CommentCard';
 import { CommentForm } from './components/CommentForm';
 import { ReplyThread } from './components/ReplyThread';
@@ -6,9 +6,17 @@ import { currentUser, initialComments } from './data/initialData';
 import { formatRelativeTime } from './utils/formatRelativeTime';
 import type { Comment, Reply } from './types/comment';
 
+interface ReplyTarget {
+  commentId: string;
+  replyId?: string;
+  username: string;
+}
+
 function App() {
   const [newComment, setNewComment] = useState('');
   const [comments, setComments] = useState(initialComments);
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
+  const [replyDraft, setReplyDraft] = useState('');
 
   function handleAddComment() {
     if (!newComment.trim()) return;
@@ -25,6 +33,38 @@ function App() {
     setComments((prevComments) => [createdComment, ...prevComments]);
 
     setNewComment('');
+  }
+
+  function handleAddReply() {
+    if (!replyDraft.trim() || !replyTarget) return;
+
+    const createdReply: Reply = {
+      id: crypto.randomUUID(),
+      content: replyDraft.trim(),
+      createdAt: Date.now(),
+      score: 0,
+      user: currentUser,
+      replyingTo: replyTarget.username,
+    };
+
+    updateComment(replyTarget.commentId, (comment) => ({
+      ...comment,
+      replies: [...comment.replies, createdReply],
+    }));
+
+    setReplyDraft('');
+    setReplyTarget(null);
+  }
+
+  function handleReplyClick(target: ReplyTarget) {
+    setReplyTarget((prev) =>
+      prev &&
+      prev.commentId === target.commentId &&
+      prev.replyId === target.replyId
+        ? null
+        : target,
+    );
+    setReplyDraft('');
   }
 
   function updateComment(
@@ -100,27 +140,66 @@ function App() {
                 isCurrentUser={comment.user.username === currentUser.username}
                 onUpvote={() => handleUpvoteComment(comment.id)}
                 onDownvote={() => handleDownvoteComment(comment.id)}
+                onReply={() =>
+                  handleReplyClick({
+                    commentId: comment.id,
+                    username: comment.user.username,
+                  })
+                }
               />
+
+              {replyTarget?.commentId === comment.id &&
+                replyTarget.replyId === undefined && (
+                  <div className="mt-4 md:mt-5">
+                    <CommentForm
+                      variant="reply"
+                      value={replyDraft}
+                      onChange={setReplyDraft}
+                      onSubmit={handleAddReply}
+                      avatarSrc={currentUser.avatar}
+                      isSubmitDisabled={!replyDraft.trim()}
+                    />
+                  </div>
+                )}
 
               {sortedReplies.length > 0 && (
                 <ReplyThread>
                   {sortedReplies.map((reply) => (
-                    <CommentCard
-                      key={reply.id}
-                      username={reply.user.username}
-                      avatarSrc={reply.user.avatar}
-                      createdAtLabel={formatRelativeTime(reply.createdAt)}
-                      score={reply.score}
-                      content={reply.content}
-                      replyingTo={reply.replyingTo}
-                      isCurrentUser={
-                        reply.user.username === currentUser.username
-                      }
-                      onUpvote={() => handleUpvoteReply(comment.id, reply.id)}
-                      onDownvote={() =>
-                        handleDownvoteReply(comment.id, reply.id)
-                      }
-                    />
+                    <Fragment key={reply.id}>
+                      <CommentCard
+                        username={reply.user.username}
+                        avatarSrc={reply.user.avatar}
+                        createdAtLabel={formatRelativeTime(reply.createdAt)}
+                        score={reply.score}
+                        content={reply.content}
+                        replyingTo={reply.replyingTo}
+                        isCurrentUser={
+                          reply.user.username === currentUser.username
+                        }
+                        onUpvote={() => handleUpvoteReply(comment.id, reply.id)}
+                        onDownvote={() =>
+                          handleDownvoteReply(comment.id, reply.id)
+                        }
+                        onReply={() =>
+                          handleReplyClick({
+                            commentId: comment.id,
+                            username: reply.user.username,
+                          })
+                        }
+                      />
+
+                      {replyTarget?.commentId === comment.id &&
+                        replyTarget.replyId === reply.id && (
+                          <CommentForm
+                            variant="reply"
+                            value={replyDraft}
+                            onChange={setReplyDraft}
+                            onSubmit={handleAddReply}
+                            avatarSrc={currentUser.avatar}
+                            isSubmitDisabled={!replyDraft.trim()}
+                          />
+                        )}
+                    </Fragment>
                   ))}
                 </ReplyThread>
               )}
