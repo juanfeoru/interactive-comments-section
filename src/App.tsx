@@ -4,7 +4,7 @@ import { CommentForm } from './components/CommentForm';
 import { ReplyThread } from './components/ReplyThread';
 import { currentUser, initialComments } from './data/initialData';
 import { formatRelativeTime } from './utils/formatRelativeTime';
-import type { Comment } from './types/comment';
+import type { Comment, Reply } from './types/comment';
 
 function App() {
   const [newComment, setNewComment] = useState('');
@@ -27,6 +27,58 @@ function App() {
     setNewComment('');
   }
 
+  function updateComment(
+    commentId: string,
+    updater: (comment: Comment) => Comment,
+  ) {
+    setComments((prev) =>
+      prev.map((comment) =>
+        comment.id === commentId ? updater(comment) : comment,
+      ),
+    );
+  }
+
+  function updateReply(
+    commentId: string,
+    replyId: string,
+    updater: (reply: Reply) => Reply,
+  ) {
+    updateComment(commentId, (comment) => ({
+      ...comment,
+      replies: comment.replies.map((reply) =>
+        reply.id === replyId ? updater(reply) : reply,
+      ),
+    }));
+  }
+
+  function handleUpvoteComment(commentId: string) {
+    updateComment(commentId, (comment) => ({
+      ...comment,
+      score: comment.score + 1,
+    }));
+  }
+
+  function handleDownvoteComment(commentId: string) {
+    updateComment(commentId, (comment) => ({
+      ...comment,
+      score: comment.score - 1,
+    }));
+  }
+
+  function handleUpvoteReply(commentId: string, replyId: string) {
+    updateReply(commentId, replyId, (reply) => ({
+      ...reply,
+      score: reply.score + 1,
+    }));
+  }
+
+  function handleDownvoteReply(commentId: string, replyId: string) {
+    updateReply(commentId, replyId, (reply) => ({
+      ...reply,
+      score: reply.score - 1,
+    }));
+  }
+
   const sortedComments = comments.toSorted((a, b) => b.score - a.score);
 
   return (
@@ -46,6 +98,8 @@ function App() {
                 score={comment.score}
                 content={comment.content}
                 isCurrentUser={comment.user.username === currentUser.username}
+                onUpvote={() => handleUpvoteComment(comment.id)}
+                onDownvote={() => handleDownvoteComment(comment.id)}
               />
 
               {sortedReplies.length > 0 && (
@@ -61,6 +115,10 @@ function App() {
                       replyingTo={reply.replyingTo}
                       isCurrentUser={
                         reply.user.username === currentUser.username
+                      }
+                      onUpvote={() => handleUpvoteReply(comment.id, reply.id)}
+                      onDownvote={() =>
+                        handleDownvoteReply(comment.id, reply.id)
                       }
                     />
                   ))}
