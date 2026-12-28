@@ -274,6 +274,13 @@ function App() {
                         onDownvote={() =>
                           handleDownvoteReply(comment.id, reply.id)
                         }
+                        onReply={() =>
+                          handleReplyClick({
+                            commentId: comment.id,
+                            username: reply.user.username,
+                            replyId: reply.id,
+                          })
+                        }
                         onEdit={() =>
                           handleEditClick(
                             { commentId: comment.id, replyId: reply.id },
